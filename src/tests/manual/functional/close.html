@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <script src="../../../front.js" conf="debug:true"></script>
+</head>
+
+<body>
+  <h1>Close - Manual Test</h1>
+  <hr>
+
+  <h2>Test 1: Close Details Element</h2>
+  <section>
+    <button click="close:#test1">Close Details</button>
+    <details id="test1" open>
+      <summary>Click to expand (or use Close button)</summary>
+      <p>This is the hidden content in the details element</p>
+    </details>
+  </section>
+
+  <h2>Test 2: Close Dialog</h2>
+  <section>
+    <button click="open:#test2">Open Dialog</button>
+    <button click="close:#test2">Close Dialog</button>
+    <dialog id="test2">
+      <p>This is a dialog</p>
+      <button click="close:#test2">Close</button>
+    </dialog>
+  </section>
+
+  <h2>Test 3: Close Individual Details Elements</h2>
+  <section>
+    <button click="close:#test3a">Close Details 1</button>
+    <button click="close:#test3b">Close Details 2</button>
+    <details id="test3a" open>
+      <summary>Details 1</summary>
+      <p>Content 1</p>
+    </details>
+    <details id="test3b" open>
+      <summary>Details 2</summary>
+      <p>Content 2</p>
+    </details>
+  </section>
+
+  <h2>Test 4: Multiple Dialogs</h2>
+  <section>
+    <button click="open:#dialog1">Open Dialog 1</button>
+    <button click="close:#dialog1">Close Dialog 1</button>
+    <button click="open:#dialog2">Open Dialog 2</button>
+    <button click="close:#dialog2">Close Dialog 2</button>
+    <dialog id="dialog1">
+      <p>This is Dialog 1</p>
+      <button click="close:#dialog1">Close Dialog 1</button>
+    </dialog>
+    <dialog id="dialog2">
+      <p>This is Dialog 2</p>
+      <button click="close:#dialog2">Close Dialog 2</button>
+    </dialog>
+  </section>
+</body>
+
+</html>

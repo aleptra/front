@@ -6,20 +6,53 @@
 </head>
 
 <body>
-  <h1>Trim</h1>
+  <h1>Trim - Manual Test</h1>
   <hr>
-  <h4>This will remove # on right and left</h4>
-  <span trim="#" ontrim="log:[trim(OK)]">#//#</span><br>
-  <h4>This will trim spaces on right and left</h4>
-  <span trim=" " ontrim="log:[trim(OK)]">     //    </span><br>
-  <h4>This will only trim spaces on left side</h4>
-  <span trimleft=" " ontrimleft="log:[trimleft(OK)]">     /left/      </span><br>
-  <h4>This will only trim spaces on right side</h4>
-  <span trimright=" " ontrimright="log:[trimright(OK)]">    /right/     </span><br>
-  <h4>This will only remove # on left side</h4>
-  <span trimleft="#" ontrimleft="log:[trimleft(OK)]">/left/#</span><br>
-  <h4>This will only remove # on right side</h4>
-  <span trimright="#" ontrim="log:[trimright(OK)]">#/right/#</span><br>
+
+  <h2>Test 1: Trim Both Sides</h2>
+  <section>
+    <p>Text with spaces on both sides: "[   content   ]"</p>
+    <button click="trim:#test1">Click to trim both sides</button>
+    <div id="test1">[   content   ]</div>
+  </section>
+
+  <h2>Test 2: Trim Left Only</h2>
+  <section>
+    <p>Text with spaces on left: "[   content   ]"</p>
+    <button click="trimleft:#test2">Click to trim left only</button>
+    <div id="test2">[   content   ]</div>
+  </section>
+
+  <h2>Test 3: Trim Right Only</h2>
+  <section>
+    <p>Text with spaces on right: "[   content   ]"</p>
+    <button click="trimright:#test3">Click to trim right only</button>
+    <div id="test3">[   content   ]</div>
+  </section>
+
+  <h2>Test 4: Trim Custom Character (x)</h2>
+  <section>
+    <p>Text with x characters: "[xxxcontentxxx]"</p>
+    <button click="app.call('trim:#test4:x')">Click to trim x characters</button>
+    <div id="test4">[xxxcontentxxx]</div>
+  </section>
+
+  <h2>Test 5: Trim Input Value</h2>
+  <section>
+    <p>Input with spaces around text</p>
+    <input id="test5" type="text" value="   user input   " />
+    <button click="trim:#test5">Click to trim input</button>
+  </section>
+
+  <h2>Test 6: Trim with Tabs and Newlines</h2>
+  <section>
+    <p>Text with whitespace characters (tabs, newlines)</p>
+    <button click="trim:#test6">Click to trim whitespace</button>
+    <pre id="test6">
+   content with tabs and newlines
+
+</pre>
+  </section>
 </body>
 
 </html>

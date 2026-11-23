@@ -6,11 +6,38 @@
 </head>
 
 <body>
-  <h1>Hide</h1>
+  <h1>Hide - Manual Test</h1>
   <hr>
 
+  <h2>Test 1: Basic Hide</h2>
   <section>
-    <div hide onhide="insertbeforebegin:[(OK)]">Hidden</div>
+    <p>Click button to hide the box below</p>
+    <button click="hide:#test1">Hide Box</button>
+    <div id="test1">This box should be hidden with display:none</div>
+    <p id="test1-result">Status: Visible</p>
+  </section>
+
+  <h2>Test 2: Hide with onhide Event</h2>
+  <section>
+    <div hide onhide="insertbeforeend:[(Hidden - OK)]" id="test2">
+      This should auto-hide and show OK message
+    </div>
+  </section>
+
+  <h2>Test 3: Hide with Selector String</h2>
+  <section>
+    <p>Click button to hide element by class selector</p>
+    <button click="hide:.test-box3">Hide Box 3</button>
+    <div class="test-box3">Hidden via selector</div>
+    <p id="test3-result">Status: Visible</p>
+  </section>
+
+  <h2>Test 4: Toggle Hide/Show</h2>
+  <section>
+    <button click="hide:#test4">Hide</button>
+    <button click="show:#test4">Show</button>
+    <div id="test4">Toggle me</div>
+    <p id="test4-status"></p>
   </section>
 </body>
 

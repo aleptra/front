@@ -6,11 +6,46 @@
 </head>
 
 <body>
-  <h1>Show</h1>
+  <h1>Show - Manual Test</h1>
   <hr>
 
+  <h2>Test 1: Basic Show</h2>
   <section>
-    <div hide onhide="show;insertbeforeend:[(OK)]"></div>
+    <p>Box below is hidden, click button to show it</p>
+    <button click="show:#test1">Show Box</button>
+    <div id="test1" style="display:none;">This box was hidden, now visible</div>
+    <p id="test1-result">Status: Hidden</p>
+  </section>
+
+  <h2>Test 2: Show from Hide Attribute</h2>
+  <section>
+    <p>Click to show hidden element</p>
+    <button click="show:#test2">Show Box 2</button>
+    <div id="test2" hide>This was hidden with hide attribute</div>
+  </section>
+
+  <h2>Test 3: Hide Then Show</h2>
+  <section>
+    <button click="hide:#test3">Hide</button>
+    <button click="show:#test3">Show</button>
+    <div id="test3">Toggle me - starts visible</div>
+    <p id="test3-status">Ready to toggle</p>
+  </section>
+
+  <h2>Test 4: Show with Selector</h2>
+  <section>
+    <button click="show:.test-box4">Show All .test-box4</button>
+    <div class="test-box4" style="display:none;">Box 4A - hidden</div>
+    <div class="test-box4" style="display:none;">Box 4B - hidden</div>
+  </section>
+
+  <h2>Test 5: Show After Hide with onshow Event</h2>
+  <section>
+    <button click="hide:#test5">Hide</button>
+    <button click="show:#test5">Show</button>
+    <div id="test5" onshow="insertafter:[(Shown - OK)]">
+      Click Hide then Show to trigger onshow event
+    </div>
   </section>
 </body>
 

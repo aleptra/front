@@ -223,7 +223,9 @@ var dom = {
    * @memberof dom
    */
   disable: function (element) {
-    if (element.exec) element = element.exec.element
+    element = app.element.resolveElement(element)
+    if (!element) return
+
     element.disabled = true
     element.wheel = false
 
@@ -321,19 +323,14 @@ var dom = {
    */
   close: function (element) {
     element = app.element.resolveCall(element)
-    // Get the actual element that will be closed
     var target = element.exec ? element.exec.element : element
-    if (target._closingOrOpening) return // Prevent infinite loops
-    target._closingOrOpening = true
-    try {
+    app.element.preventRecursion(target, '_closingOrOpening', function () {
       if (target.localName === 'details') {
         target.open = false
       } else if (target.localName === 'dialog') {
         target.close()
       }
-    } finally {
-      target._closingOrOpening = false
-    }
+    })
   },
   /**
    * @function open
@@ -342,26 +339,21 @@ var dom = {
    */
   open: function (element) {
     element = app.element.resolveCall(element)
-    // Get the actual element that will be opened
     var target = element.exec ? element.exec.element : element
-    if (target._closingOrOpening) return // Prevent infinite loops
-    target._closingOrOpening = true
-    try {
+    app.element.preventRecursion(target, '_closingOrOpening', function () {
       if (target.localName === 'details') {
         target.open = true
       } else if (target.localName === 'dialog') {
         target.showModal()
       }
-    } finally {
-      target._closingOrOpening = false
-    }
+    })
   },
 
   /**
    * @function click
- * @memberof dom
- * @desc Trigger click on element
- */
+   * @memberof dom
+   * @desc Trigger click on element
+   */
   click: function (element, value) {
     element = app.element.resolveCall(element, value)
     app.click(element)
@@ -374,13 +366,10 @@ var dom = {
    * @param {*} value
    */
   apply: function (element, value) {
-    if (element.exec) {
-      func = element.exec.func
-      value = element.exec.value
-      element = element.exec.element
-    } else {
-      func = element.lastRunAttribute
-    }
+    var params = app.element.getExecParams(element, value)
+    var func = params.func
+    value = params.value
+    element = params.element
 
     var attr = func.replace(/(top|bottom|left|right)$/g, function (match) {
       return match.charAt(0).toUpperCase() + match.slice(1)
@@ -390,7 +379,7 @@ var dom = {
     if (attr === 'placeholdercolor' && !value) value = element.getAttribute('color') || ''
 
     // Shades: white and black.
-    if (/color|shadow|border|outline/i.test(attr)) value = String(value).replace(/black0([1-9])/g, 'rgba(0,0,0,.$1)').replace(/white0([1-9])/g, 'rgba(255,255,255,.$1)')
+    if (/color|shadow|border|outline/i.test(attr)) value = app.element.expandColorShades(value)
 
     _styleMap = {
       align: 'textAlign',
@@ -622,46 +611,40 @@ var dom = {
               case 'text':
               case 'search':
               case '':
-                if (!object[listenerKey]) {
-                  object[listenerKey] = true
-                    ; (function (rv, rvn, rc, ff) {
-                      object.addEventListener('keyup', function (e) {
-                        if ([9, 16, 17, 18, 20, 27, 37, 38, 39, 40, 91, 93].indexOf(e.keyCode) !== -1) return
-                        var obj = app.element.select(rv)
-                        if (!obj) return
-                        app.element.saveOriginalValues(obj)
-                        object.startBind = true
-                        if (ff && ff[1] !== object.lastPressedKey) {
-                          object.startBind = false
-                          object.lastPressedKey = false
-                        }
-                        if (object.startBind) {
-                          app.variables.update.attributes(obj, rvn, object.value, { reset: true, reloadContent: rc })
-                          app.variables.update.content(obj, rvn, object.value)
-                          app.element.runOnEvent({ exec: { func: 'bindfield', element: obj } })
-                        }
-                        if (object.startSubmit) {
-                          app.call(object.startSubmit, { element: object })
-                          object.startSubmit = false
-                        }
-                      })
-                    })(replaceValue, replaceVariableNew, reloadContent, fieldif)
-                }
+                app.element.addListenerOnce(object, 'keyup', listenerKey, (function (rv, rvn, rc, ff) {
+                  return function (e) {
+                    if ([9, 16, 17, 18, 20, 27, 37, 38, 39, 40, 91, 93].indexOf(e.keyCode) !== -1) return
+                    var obj = app.element.select(rv)
+                    if (!obj) return
+                    app.element.saveOriginalValues(obj)
+                    object.startBind = true
+                    if (ff && ff[1] !== object.lastPressedKey) {
+                      object.startBind = false
+                      object.lastPressedKey = false
+                    }
+                    if (object.startBind) {
+                      app.variables.update.attributes(obj, rvn, object.value, { reset: true, reloadContent: rc })
+                      app.variables.update.content(obj, rvn, object.value)
+                      app.element.runOnEvent({ exec: { func: 'bindfield', element: obj } })
+                    }
+                    if (object.startSubmit) {
+                      app.call(object.startSubmit, { element: object })
+                      object.startSubmit = false
+                    }
+                  }
+                })(replaceValue, replaceVariableNew, reloadContent, fieldif))
                 break
               case 'select-one':
-                if (!object[listenerKey]) {
-                  object[listenerKey] = true
-                    ; (function (rv, rvn) {
-                      object.addEventListener('change', function () {
-                        var obj = app.element.select(rv)
-                        if (!obj) return
-                        var value = object.options[object.selectedIndex].value
-                        app.variables.update.attributes(obj, rvn, object.value, { reset: true, exclude: ['bind'] })
-                        app.variables.update.content(obj, rvn, value)
-                        app.element.runOnEvent({ exec: { func: 'bindfield', element: obj } })
-                      })
-                    })(replaceValue, replaceVariableNew)
-                }
+                app.element.addListenerOnce(object, 'change', listenerKey, (function (rv, rvn) {
+                  return function () {
+                    var obj = app.element.select(rv)
+                    if (!obj) return
+                    var value = object.options[object.selectedIndex].value
+                    app.variables.update.attributes(obj, rvn, object.value, { reset: true, exclude: ['bind'] })
+                    app.variables.update.content(obj, rvn, value)
+                    app.element.runOnEvent({ exec: { func: 'bindfield', element: obj } })
+                  }
+                })(replaceValue, replaceVariableNew))
                 break
             }
           }
@@ -823,7 +806,8 @@ var dom = {
    * @desc Displays a message in a dialog box.
    */
   alert: function (object, value) {
-    alert(object.exec ? object.exec.value : value)
+    var params = app.element.getExecParams(object, value)
+    alert(params.value)
   },
 
   /**
@@ -916,10 +900,9 @@ var dom = {
    * @param {*} value
    */
   scroll: function (element, value, smooth) {
-    if (element.exec) {
-      value = element.exec.value
-      element = element.exec.element
-    }
+    var params = app.element.getExecParams(element, value)
+    value = params.value
+    element = params.element
 
     if (element.localName === 'body') element = document.documentElement
 
@@ -977,7 +960,8 @@ var dom = {
    * @desc Sets the title of the application.
    */
   doctitle: function (object, value) {
-    var title = object.exec ? object.exec.value : value
+    var params = app.element.getExecParams(object, value)
+    var title = params.value
     if (title) {
       document.title = title
       app.globals.set('title', title)
@@ -1042,17 +1026,12 @@ var dom = {
    * @desc Trims chars from the content of an element.
    */
   trim: function (element, value) {
-    var regex, attr, char
+    var params = app.element.getExecParams(element, value || ' ')
+    var attr = params.func
+    var char = params.value
+    element = params.element
 
-    if (element.exec) {
-      attr = element.exec.func
-      char = element.exec.value || ' '
-      element = element.exec.element
-    } else {
-      attr = element.lastRunAttribute
-      char = value || ' '
-    }
-
+    var regex
     switch (attr) {
       case 'trimleft':
         regex = '^[' + char + '\\t]+'
@@ -1090,7 +1069,7 @@ var dom = {
     } else {
       // Full HTML escape for multi-character content
       var text = element.textContent || ''
-      element.innerHTML = text.replace(/&/g, '&amp;').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"')
+      element.innerHTML = app.element.escapeHtml(text)
     }
   },
 
@@ -1101,16 +1080,12 @@ var dom = {
    * @param {*} value
    */
   insert: function (object, value) {
-    var insert, attribute, hasAttribute
-    if (object.exec) {
-      value = object.exec.value
-      insert = object.exec.func
-      attribute = object.exec.attribute
-      hasAttribute = object.exec.hasAttribute // Todo: Remove in future.
-      object = object.exec.element
-    } else {
-      insert = object.lastRunAttribute
-    }
+    var params = app.element.getExecParams(object, value)
+    var insert = params.func
+    var attribute = params.attribute
+    var hasAttribute = params.hasAttribute || (object.exec && object.exec.hasAttribute)
+    value = params.value
+    object = params.element
 
     var tag = object.localName,
       state = object.attributes.statevalue,
@@ -1254,14 +1229,10 @@ var dom = {
    * @todo Check if this is nessacary to have it named set2 instead of set?
    */
   set2: function (object, value) {
-    var attr
-    if (object.exec) {
-      value = object.exec.value
-      attr = object.exec.func
-      object = object.exec.element
-    } else {
-      attr = object.lastRunAttribute
-    }
+    var params = app.element.getExecParams(object, value)
+    var attr = params.func
+    value = params.value
+    object = params.element
 
     app.element.set(object, value, attr)
     app.element.onchange(object, attr)
@@ -1369,11 +1340,9 @@ var dom = {
    * @param {*} value
    */
   sanitize: function (object, value) {
-    var regex = value
-    if (object.exec) {
-      regex = object.exec.value
-      object = object.exec.element
-    }
+    var params = app.element.getExecParams(object, value)
+    var regex = params.value
+    object = params.element
 
     object.value = object.value.replace(new RegExp(regex, 'g'), '')
   },
@@ -1405,11 +1374,10 @@ var dom = {
    * @param {*} value
    */
   select: function (object, value) {
-    var target = object
-    if (object.exec) {
-      target = object.exec.element,
-        value = object.exec.value
-    }
+    var params = app.element.getExecParams(object, value)
+    var target = params.element
+    value = params.value
+
     value = value.split(',')
     if (target) target.setSelectionRange(value[0], value[1])
   },
@@ -1711,10 +1679,7 @@ var dom = {
     if (isNaN(parseInt(values[0], 10)) && values[1]) {
       var sourceElements = app.element.select(values[0], true),
         template = element.originalHtml !== undefined ? element.originalHtml : element.innerHTML,
-        content = '',
-        escapeText = function (text) {
-          return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-        }
+        content = ''
 
       for (var sourceIndex = 0; sourceIndex < sourceElements.length; sourceIndex++) {
         var source = sourceElements[sourceIndex],
@@ -1730,13 +1695,13 @@ var dom = {
 
           if (!indexField && fieldValue === null && typeof source[field] !== 'undefined') fieldValue = source[field]
           fieldValue = String(fieldValue === null || fieldValue === undefined ? '' : fieldValue)
-          if (textField) fieldValue = fieldValue.replace(/^\s+|\s+$/g, '')
+          if (textField) fieldValue = app.element.trimWhitespace(fieldValue)
 
-          var escapedField = field.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'),
+          var escapedField = app.element.escapeRegExp(field),
             fieldRegex = new RegExp('\\{' + escapedField + '\\}', 'g')
 
           sourceHtml = sourceHtml.replace(fieldRegex, function () {
-            return escapeText(fieldValue)
+            return app.element.escapeHtml(fieldValue)
           })
         }
 
@@ -2392,6 +2357,126 @@ var app = previousApp || {
       'applet': 'code',
       'meta': 'content',
       'optgroup': 'label'
+    },
+
+    /**
+     * Resolves element from exec object, HTMLElement, or selector
+     */
+    resolveElement: function (input) {
+      if (!input) return null
+      if (input.exec && input.exec.element) return input.exec.element
+      if (input instanceof HTMLElement) return input
+      if (typeof input === 'string') return app.element.select(input)
+      return input
+    },
+
+    /**
+     * Extracts func, value, element from exec object or returns defaults
+     */
+    getExecParams: function (object, defaultValue) {
+      if (object && object.exec) {
+        return {
+          func: object.exec.func,
+          value: object.exec.value,
+          element: object.exec.element,
+          attribute: object.exec.attribute,
+          subElement: object.exec.subElement
+        }
+      }
+      return {
+        func: object ? object.lastRunAttribute : null,
+        value: defaultValue,
+        element: object,
+        attribute: null,
+        subElement: null
+      }
+    },
+
+    /**
+     * Prevents recursive calls using a flag
+     */
+    preventRecursion: function (element, flag, callback) {
+      if (!element || element[flag]) return
+      element[flag] = true
+      try {
+        return callback()
+      } finally {
+        element[flag] = false
+      }
+    },
+
+    /**
+     * Splits binding string into array of [variable, value] pairs
+     */
+    splitBindings: function (bindingString) {
+      if (!bindingString) return []
+      var bindings = bindingString.split(';'),
+        result = []
+
+      for (var i = 0; i < bindings.length; i++) {
+        if (!bindings[i]) continue
+        var parts = bindings[i].split(':'),
+          variable = parts[0].trim(),
+          value = parts.slice(1).join(':').trim()
+
+        if (variable) result.push([variable, value])
+      }
+      return result
+    },
+
+    /**
+     * Safely gets attribute value with fallback
+     */
+    getAttributeOr: function (element, attrName, defaultValue) {
+      if (!element || !element.getAttribute) return defaultValue
+      var value = element.getAttribute(attrName)
+      return value !== null ? value : defaultValue
+    },
+
+    /**
+     * Expands black01-09 and white01-09 to rgba
+     */
+    expandColorShades: function (value) {
+      if (!value || typeof value !== 'string') return value
+      return String(value)
+        .replace(/black0([1-9])/g, 'rgba(0,0,0,.$1)')
+        .replace(/white0([1-9])/g, 'rgba(255,255,255,.$1)')
+    },
+
+    /**
+     * Adds event listener only if not already added
+     */
+    addListenerOnce: function (element, event, flag, handler) {
+      if (!element || element[flag]) return
+      element[flag] = true
+      element.addEventListener(event, handler)
+    },
+
+    /**
+     * Escapes special regex characters
+     */
+    escapeRegExp: function (str) {
+      return str.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')
+    },
+
+    /**
+     * Escapes HTML special characters
+     */
+    escapeHtml: function (text) {
+      if (!text) return ''
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    },
+
+    /**
+     * Trims whitespace from both ends
+     */
+    trimWhitespace: function (str) {
+      return str ? str.replace(/^\s+|\s+$/g, '') : ''
     },
 
     /**
@@ -3065,7 +3150,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 837 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 838 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,

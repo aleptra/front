@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <script src="../../../front.js" conf="debug:true"></script>
+</head>
+
+<body>
+  <h1>Placeholdercolor - Manual Test</h1>
+  <hr>
+
+  <h2>Test 1: Basic Placeholder Color</h2>
+  <section>
+    <p>Input with red placeholder text</p>
+    <input id="test1" type="text" placeholder="Enter text here" placeholdercolor="red" />
+  </section>
+
+  <h2>Test 2: Blue Placeholder Color</h2>
+  <section>
+    <p>Input with blue placeholder text</p>
+    <input id="test2" type="text" placeholder="Type something..." placeholdercolor="blue" />
+  </section>
+
+  <h2>Test 3: Hex Color Placeholder</h2>
+  <section>
+    <p>Input with hex color placeholder</p>
+    <input id="test3" type="text" placeholder="Enter your name" placeholdercolor="#FF5733" />
+  </section>
+
+  <h2>Test 4: RGB Color Placeholder</h2>
+  <section>
+    <p>Input with RGB color placeholder</p>
+    <input id="test4" type="text" placeholder="Enter email" placeholdercolor="rgb(100, 150, 200)" />
+  </section>
+
+  <h2>Test 5: Color Shade (black05)</h2>
+  <section>
+    <p>Input with color shade placeholder</p>
+    <input id="test5" type="text" placeholder="Enter message" placeholdercolor="black05" />
+  </section>
+
+  <h2>Test 6: Textarea with Placeholder Color</h2>
+  <section>
+    <p>Textarea with green placeholder text</p>
+    <textarea id="test6" placeholder="Enter your comment here..." placeholdercolor="green"></textarea>
+  </section>
+
+  <h2>Test 7: Multiple Inputs Different Colors</h2>
+  <section>
+    <p>Multiple inputs with different placeholder colors</p>
+    <input type="text" placeholder="Username" placeholdercolor="orange" />
+    <input type="text" placeholder="Email" placeholdercolor="purple" />
+    <input type="text" placeholder="Phone" placeholdercolor="teal" />
+  </section>
+
+  <h2>Test 8: Apply Placeholder Color Dynamically</h2>
+  <section>
+    <button click="placeholdercolor:green:#test8">Apply Green</button>
+    <button click="placeholdercolor:red:#test8">Apply Red</button>
+    <button click="placeholdercolor:blue:#test8">Apply Blue</button>
+    <input id="test8" type="text" placeholder="Click buttons to change color" />
+  </section>
+
+  <h2>Test 9: Placeholder Color with Element Color</h2>
+  <section>
+    <p>Input with both element color and placeholder color set</p>
+    <input id="test9" type="text" placeholder="Text color and placeholder color" color="navy" placeholdercolor="orange" />
+  </section>
+
+  <h2>Test 10: Search Input with Placeholder Color</h2>
+  <section>
+    <p>Search input with placeholder color</p>
+    <input id="test10" type="search" placeholder="Search..." placeholdercolor="#999999" />
+  </section>
+</body>
+
+</html>

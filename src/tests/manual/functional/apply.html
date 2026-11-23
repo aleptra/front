@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <script src="../../../front.js" conf="debug:true"></script>
+</head>
+
+<body>
+  <h1>Apply - Manual Test</h1>
+  <hr>
+
+  <h2>Test 1: Apply Color</h2>
+  <section>
+    <button color="red" click="color:[red]">Click to apply red color</button>
+  </section>
+
+  <h2>Test 2: Apply Background Color</h2>
+  <section>
+    <div id="test2" click="bgcolor:[yellow]">Click to apply yellow background</div>
+  </section>
+
+  <h2>Test 3: Apply Font Size</h2>
+  <section>
+    <div id="test3" click="fontsize:[20px]">Click to apply 20px font size</div>
+  </section>
+
+  <h2>Test 4: Apply Padding</h2>
+  <section>
+    <div id="test4" click="padding:[30px]">Click to apply 30px padding</div>
+  </section>
+
+  <h2>Test 5: Apply Display Flex</h2>
+  <section>
+    <div id="test5" click="flex">
+      <div>Child 1</div>
+      <div>Child 2</div>
+      <div>Child 3</div>
+      <p>Click to apply flex display</p>
+    </div>
+  </section>
+
+  <h2>Test 6: Apply Color Shade</h2>
+  <section>
+    <div id="test6" click="bgcolor:[black05]">Click to apply black shade (black05)</div>
+  </section>
+
+  <h2>Test 7: Apply Multiple Styles</h2>
+  <section>
+    <div id="test7" click="margin:[20px];padding:[15px];bgcolor:[lightblue]">
+      Click to apply multiple styles: margin, padding, background color
+    </div>
+  </section>
+
+  <h2>Test 8: Apply Bold</h2>
+  <section>
+    <div id="test8" click="bold">Click to make text bold</div>
+  </section>
+</body>
+
+</html>
