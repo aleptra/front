@@ -292,9 +292,9 @@
     return scripts[scripts.length - 1]
   }())
 
-  function loadExtraTests() {
-    var extra = _testScript && _testScript.getAttribute('extra'),
-      files = extra && extra.split(';') || []
+  function loadCustomTests() {
+    var customload = _testScript && _testScript.getAttribute('customload'),
+      files = customload && customload.split(';') || []
 
     for (var i = 0; i < files.length; i++) {
       var f = files[i].replace(/^\s+|\s+$/g, '')
@@ -323,7 +323,7 @@
     }
 
     // Otherwise, load explicitly listed local coverage before the normal manifest.
-    loadExtraTests()
+    loadCustomTests()
 
     // Otherwise, continue with the normal autoload logic.
     if (!attr) return
