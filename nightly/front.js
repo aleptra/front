@@ -3150,7 +3150,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 838 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 839 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
@@ -4049,9 +4049,11 @@ var app = previousApp || {
         }
       }
 
-      // Replace attributes on target element
-      while (targetElement.attributes.length) {
-        targetElement.removeAttribute(targetElement.attributes[0].name)
+      // Replace attributes on target element - skip style attribute
+      for (var i = targetElement.attributes.length - 1; i >= 0; i--) {
+        if (targetElement.attributes[i].name !== 'style') {
+          targetElement.removeAttribute(targetElement.attributes[i].name)
+        }
       }
       for (var key in finalAttrs) {
         targetElement.setAttribute(key, finalAttrs[key])
@@ -4072,7 +4074,7 @@ var app = previousApp || {
 
         if (templateEl && targetElement) {
           this.applyAttributes(templateEl, targetElement)
-          app.attributes.run(templateEl)
+          app.attributes.run([targetElement])
         }
       }
     }
