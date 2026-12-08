@@ -1801,9 +1801,9 @@ var dom = {
    * @desc Runs attributes on element only, not children
    */
   runself: function (object, value) {
-    var el = app.element.resolveCall(object, value)
-    app.element.handleStopBracket(el, el.call && el.call.value, false)
-    if (el && el.nodeType === 1) app.attributes.run([el])
+    var el = app.element.resolveCall(object, value),
+      exclude = ['stop'].concat(el.call.value)
+    app.attributes.run([el], exclude)
   },
 
   /**
@@ -3150,7 +3150,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 840 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 841 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
