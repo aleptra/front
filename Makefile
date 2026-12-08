@@ -110,14 +110,18 @@ release: test
 	@echo "✅ Released $(VERSION)"
 
 test:
-	@FAIL=0; START=$$($(NOW)); TOTAL=0; \
+	@FAIL=0; START=$$($(NOW)); TOTAL=0; TOTAL_SKIPPED=0; \
 	SUITES=$$([ -n "$(TEST)" ] && echo "integration" || echo "unit integration performance"); \
 	for SUITE in $$SUITES; do \
 		OUT=$$($(MAKE) test:$$SUITE 2>&1); STATUS=$$?; echo "$$OUT"; FAIL=$$((FAIL + STATUS)); \
-		PASSED=$$(echo "$$OUT" | grep -o 'Passed: [0-9]*' | grep -o '[0-9]*' | head -1); PASSED=$${PASSED:-0}; TOTAL=$$((TOTAL + PASSED)); \
+		PASSED=$$(echo "$$OUT" | grep -o 'Passed: [0-9]*' | grep -o '[0-9]*' | head -1); PASSED=$${PASSED:-0}; \
+		SKIPPED=$$(echo "$$OUT" | grep -o 'Skipped: [0-9]*' | grep -o '[0-9]*' | head -1); SKIPPED=$${SKIPPED:-0}; \
+		TOTAL=$$((TOTAL + PASSED)); TOTAL_SKIPPED=$$((TOTAL_SKIPPED + SKIPPED)); \
 	done; \
 	ELAPSED=$$($(SINCE) $$START); \
-	if [ $$FAIL -eq 0 ]; then echo ""; echo "================================"; echo "✅ $$TOTAL tests passed in $${ELAPSED}s"; echo "================================"; \
+	if [ $$FAIL -eq 0 ]; then echo ""; echo "=========================================="; \
+		if [ $$TOTAL_SKIPPED -gt 0 ]; then echo "✅ $$TOTAL tests passed ($$TOTAL_SKIPPED skipped) in $${ELAPSED}s"; else echo "✅ $$TOTAL tests passed in $${ELAPSED}s"; fi; \
+		echo "=========================================="; \
 	else echo ""; echo "================================"; echo "❌ Some tests failed ($${ELAPSED}s)"; echo "================================"; exit 1; fi
 
 test\:minify:
