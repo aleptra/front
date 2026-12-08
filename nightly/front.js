@@ -73,6 +73,7 @@ var dom = {
     'bgimage': 'apply',
     'bgcolor': 'apply',
     'bold': 'apply',
+    'italic': 'apply',
     'boxshadow': 'apply',
     'cursor': 'apply',
     'margin': 'apply',
@@ -435,6 +436,10 @@ var dom = {
       case 'bold':
         value = attr
         attr = 'fontWeight'
+        break
+      case 'italic':
+        value = attr
+        attr = 'fontStyle'
         break
       case 'font':
         var parts = value.trim().split(/\s+/)
@@ -3150,7 +3155,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 841 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 842 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
