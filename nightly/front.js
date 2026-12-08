@@ -1808,7 +1808,7 @@ var dom = {
   runself: function (object, value) {
     var el = app.element.resolveCall(object, value),
       exclude = ['stop'].concat(el.call.value)
-    app.attributes.run([el], exclude)
+    app.attributes.run([el.call.element], exclude)
   },
 
   /**
@@ -3155,7 +3155,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 843 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 844 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
