@@ -1770,32 +1770,16 @@ var dom = {
    * DEPRECATED
    */
   rerun: function (object, exclude) {
-    return this.runtree(object, exclude)
-  },
+    var el = object.exec ? object.exec.element : object
 
-  /**
-   * @function runtree
-   * @memberof dom
-   */
-  runtree: function (object, value) {
-    var el, exclude
-
-    if (object.exec) {
-      // Old pattern: called from rerun
-      el = object.exec.element
-      exclude = value
-    } else {
-      // New pattern: bracket syntax
-      el = app.element.resolveCall(object, value)
-      exclude = []
-      app.element.handleStopBracket(el, el.call && el.call.value, true)
-    }
-
-    if (!el || el.nodeType !== 1) return
     if (el.originalHtml) el.innerHTML = el.originalHtml
 
-    var nodes = [el], all = app.element.find(el, '*')
-    for (var i = 0; i < all.length; i++) nodes.push(all[i])
+    // Collect el + all descendants into one array
+    var nodes = [el]
+    var all = app.element.find(el, '*')
+    for (var i = 0, n = all.length; i < n; i++) {
+      nodes[nodes.length] = all[i]
+    }
 
     app.attributes.run(nodes, exclude, true)
   },
@@ -1809,6 +1793,23 @@ var dom = {
     var el = app.element.resolveCall(object, value),
       exclude = ['stop'].concat(el.call.value)
     app.attributes.run([el.call.element], exclude)
+  },
+
+  /**
+   * @function runtree
+   * @memberof dom
+   * @desc Runs attributes on element and all children
+   */
+  runtree: function (object, value) {
+    var el = app.element.resolveCall(object, value),
+      exclude = ['stop'].concat(el.call.value),
+      element = el.call.element,
+      elements = [element],
+      descendants = element.querySelectorAll('*')
+    for (var i = 0; i < descendants.length; i++) {
+      elements.push(descendants[i])
+    }
+    app.attributes.run(elements, exclude)
   },
 
   /**
@@ -3155,7 +3156,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 844 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 845 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
