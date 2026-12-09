@@ -1790,9 +1790,8 @@ var dom = {
    * @desc Runs attributes on element only, not children
    */
   runself: function (object, value) {
-    var el = app.element.resolveCall(object, value),
-      exclude = ['stop'].concat(el.call.value)
-    app.attributes.run([el.call.element], exclude)
+    var el = app.element.resolveCall(object, value)
+    app.attributes.run([el.call.element], el.call.value, true)
   },
 
   /**
@@ -1802,14 +1801,13 @@ var dom = {
    */
   runtree: function (object, value) {
     var el = app.element.resolveCall(object, value),
-      exclude = ['stop'].concat(el.call.value),
       element = el.call.element,
       elements = [element],
       descendants = element.querySelectorAll('*')
     for (var i = 0; i < descendants.length; i++) {
       elements.push(descendants[i])
     }
-    app.attributes.run(elements, exclude)
+    app.attributes.run(elements, el.call.value, true)
   },
 
   /**
@@ -3156,7 +3154,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 845 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 846 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
