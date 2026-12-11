@@ -186,3 +186,24 @@ test('runself - with multiple attributes, only specified ones are skipped', func
 
   document.body.removeChild(container)
 })
+
+test('runself - resets content when originalHtml is restored', function () {
+  var container = createElement('div')
+  container.innerHTML = '<div id="test" settext="NewText">OriginalText</div>'
+  document.body.appendChild(container)
+  var target = container.querySelector('#test')
+
+  // Save original HTML
+  app.element.saveOriginalValues(target)
+
+  // Modify the content
+  target.innerHTML = 'ModifiedContent'
+
+  // Now run with resetContent - should restore and then apply settext
+  app.attributes.run([target], [], false, true)
+
+  // Should have reset to original and applied settext
+  assertEqual(target.textContent, 'NewText')
+
+  document.body.removeChild(container)
+})
