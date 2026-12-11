@@ -1790,7 +1790,7 @@ var dom = {
    */
   runself: function (object, value) {
     var el = app.element.resolveCall(object, value)
-    app.attributes.run([el.call.element], el.call.value, true)
+    app.attributes.run([el.call.element], el.call.value, true, true)
   },
 
   /**
@@ -1806,7 +1806,7 @@ var dom = {
     for (var i = 0; i < descendants.length; i++) {
       elements.push(descendants[i])
     }
-    app.attributes.run(elements, el.call.value, true)
+    app.attributes.run(elements, el.call.value, true, true)
   },
 
   /**
@@ -3153,7 +3153,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 847 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 848 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
@@ -3660,9 +3660,10 @@ var app = previousApp || {
      * @param {string|Object} [selector='html *'] - A CSS selector or an object representing elements to be processed.
      * @param {Array} [exclude] - An array of items to be excluded from processing.
      * @param {boolean} [ignoreStop] - If true, ignore the stop attribute.
+     * @param {boolean} [resetContent] - If true, restore the original HTML content of elements before running attributes.
      * @desc Runs Front Text Markup Language in elements matching the given selector or provided object.
      */
-    run: function (selector, exclude, ignoreStop) {
+    run: function (selector, exclude, ignoreStop, resetContent) {
       var selector = selector || 'html *',
         node = typeof selector === 'object' ? selector : app.element.select(selector, true),
         excludes = (exclude || []).concat(this.defaultExclude),
@@ -3675,6 +3676,8 @@ var app = previousApp || {
 
         // Skip elements removed from DOM (e.g. iterate replaced innerHTML).
         if (!document.contains(element)) continue
+
+        if (resetContent && element.originalHtml) element.innerHTML = element.originalHtml
 
         var runorder = attributes.runorder ? attributes.runorder.value.split(';') : [],
           run = attributes.run ? attributes.run.value : false,
