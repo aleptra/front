@@ -686,7 +686,7 @@ var dom = {
       if (template === undefined) template = object._stateTemplate = object.innerHTML
       if (template.indexOf('{state') !== -1) {
         object.originalHtml = template
-        app.variables.reset.content(object)
+        app.element.resetContent(object)
         app.variables.update.content(object, 'state', stateValue)
       } else {
         object.textContent = stateValue
@@ -2756,6 +2756,17 @@ var app = previousApp || {
     },
 
     /**
+     * @function resetContent
+     * @memberof app.element
+     * @param {HTMLElement} element - The element to reset
+     * @desc Resets element to its original HTML content
+     */
+    resetContent: function (element) {
+      if (element.localName === 'body') return
+      if (element.originalHtml) element.innerHTML = element.originalHtml
+    },
+
+    /**
      *
      * @function resolveBindingValue
      * @memberof app.element
@@ -3153,7 +3164,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 849 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 850 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
@@ -3677,7 +3688,7 @@ var app = previousApp || {
         // Skip elements removed from DOM (e.g. iterate replaced innerHTML).
         if (!document.contains(element)) continue
 
-        if (resetContent && element.originalHtml) app.variables.reset.content(element)
+        if (resetContent && element.originalHtml) app.element.resetContent(element)
 
         var runorder = attributes.runorder ? attributes.runorder.value.split(';') : [],
           run = attributes.run ? attributes.run.value : false,
@@ -3776,7 +3787,7 @@ var app = previousApp || {
         if (replaceVariable) {
           if (options.reset && !options.resetSoft) {
             app.variables.reset.attributes(object)
-            options.reloadContent && app.variables.reset.content(object)
+            options.reloadContent && app.element.resetContent(object)
           }
 
           if (options.resetSoft) {
@@ -3864,15 +3875,6 @@ var app = previousApp || {
       attribute: function (object, original) {
         var attr = original
         object.setAttribute(attr.name, attr.value)
-      },
-
-      /**
-      * @function content
-      * @memberof app.variables.reset
-      */
-      content: function (object) {
-        if (object.localName === 'body') return
-        object.innerHTML = object.originalHtml
       }
     }
   },
