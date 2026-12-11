@@ -1772,8 +1772,6 @@ var dom = {
   rerun: function (object, exclude) {
     var el = object.exec ? object.exec.element : object
 
-    if (el.originalHtml) el.innerHTML = el.originalHtml
-
     // Collect el + all descendants into one array
     var nodes = [el]
     var all = app.element.find(el, '*')
@@ -1781,6 +1779,7 @@ var dom = {
       nodes[nodes.length] = all[i]
     }
 
+    if (el.originalHtml) el.innerHTML = el.originalHtml
     app.attributes.run(nodes, exclude, true)
   },
 
@@ -3154,7 +3153,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 846 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 847 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
@@ -3660,9 +3659,10 @@ var app = previousApp || {
      * @memberof app.attributes
      * @param {string|Object} [selector='html *'] - A CSS selector or an object representing elements to be processed.
      * @param {Array} [exclude] - An array of items to be excluded from processing.
+     * @param {boolean} [ignoreStop] - If true, ignore the stop attribute.
      * @desc Runs Front Text Markup Language in elements matching the given selector or provided object.
      */
-    run: function (selector, exclude, ignore) {
+    run: function (selector, exclude, ignoreStop) {
       var selector = selector || 'html *',
         node = typeof selector === 'object' ? selector : app.element.select(selector, true),
         excludes = (exclude || []).concat(this.defaultExclude),
@@ -3678,7 +3678,7 @@ var app = previousApp || {
 
         var runorder = attributes.runorder ? attributes.runorder.value.split(';') : [],
           run = attributes.run ? attributes.run.value : false,
-          stop = attributes.stop && !ignore ? attributes.stop.value.split(';') : [],
+          stop = attributes.stop && !ignoreStop ? attributes.stop.value.split(';') : [],
           exclude = stop && excludes.indexOf('stop') === -1 ? excludes.concat(stop) : excludes
 
         app.element.saveOriginalValues(element)
