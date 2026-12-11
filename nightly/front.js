@@ -3153,7 +3153,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 848 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 849 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
@@ -3677,7 +3677,7 @@ var app = previousApp || {
         // Skip elements removed from DOM (e.g. iterate replaced innerHTML).
         if (!document.contains(element)) continue
 
-        if (resetContent && element.originalHtml) element.innerHTML = element.originalHtml
+        if (resetContent && element.originalHtml) app.variables.reset.content(element)
 
         var runorder = attributes.runorder ? attributes.runorder.value.split(';') : [],
           run = attributes.run ? attributes.run.value : false,
@@ -3871,6 +3871,7 @@ var app = previousApp || {
       * @memberof app.variables.reset
       */
       content: function (object) {
+        if (object.localName === 'body') return
         object.innerHTML = object.originalHtml
       }
     }
