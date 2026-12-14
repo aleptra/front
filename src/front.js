@@ -1772,6 +1772,7 @@ var dom = {
   rerun: function (object, exclude) {
     var el = object.exec ? object.exec.element : object
 
+    app.element.resetContent(el)
     // Collect el + all descendants into one array
     var nodes = [el]
     var all = app.element.find(el, '*')
@@ -1779,7 +1780,6 @@ var dom = {
       nodes[nodes.length] = all[i]
     }
 
-    if (el.originalHtml) el.innerHTML = el.originalHtml
     app.attributes.run(nodes, exclude, true)
   },
 
@@ -3164,7 +3164,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 850 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 851 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
