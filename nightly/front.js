@@ -1803,7 +1803,7 @@ var dom = {
     app.element.resetContent(el)
     var element = el.call.element,
       elements = [element],
-      descendants = element.querySelectorAll('*')
+      descendants = app.element.find(element, '*')
     for (var i = 0; i < descendants.length; i++) {
       elements.push(descendants[i])
     }
@@ -3165,7 +3165,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 852 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 853 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
