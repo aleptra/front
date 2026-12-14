@@ -1799,14 +1799,15 @@ var dom = {
    * @desc Runs attributes on element and all children
    */
   runtree: function (object, value) {
-    var el = app.element.resolveCall(object, value),
-      element = el.call.element,
+    var el = app.element.resolveCall(object, value)
+    app.element.resetContent(el)
+    var element = el.call.element,
       elements = [element],
       descendants = element.querySelectorAll('*')
     for (var i = 0; i < descendants.length; i++) {
       elements.push(descendants[i])
     }
-    app.attributes.run(elements, el.call.value, true, true)
+    app.attributes.run(elements, el.call.value, true)
   },
 
   /**
@@ -3164,7 +3165,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 851 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 852 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
