@@ -100,6 +100,7 @@ var dom = {
     'flexgrow': 'apply',
     'flexitem': 'apply',
     'flexdirection': 'apply',
+    'flexwrap': 'apply',
     'float': 'apply',
     'justifycontent': 'apply',
     'height': 'apply',
@@ -391,6 +392,7 @@ var dom = {
       boxshadow: 'boxShadow',
       fontsize: 'fontSize',
       flexdirection: 'flexDirection',
+      flexwrap: 'flexWrap',
       gridarea: 'gridArea',
       gridrow: 'gridRow',
       gridcolumn: 'gridColumn',
@@ -3165,7 +3167,7 @@ var app = previousApp || {
    * @desc Handles global variables for the application.
    */
   globals: {
-    frontVersion: { major: 1, minor: 1, patch: 0, build: 853 },
+    frontVersion: { major: 1, minor: 1, patch: 0, build: 854 },
     language: document.documentElement.lang || 'en',
     docMode: document.documentMode || 0,
     isFrontpage: document.doctype ? true : false,
